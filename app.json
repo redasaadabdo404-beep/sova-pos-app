@@ -20,6 +20,12 @@
       "bundler": "metro",
       "name": "SOVA POS",
       "shortName": "SOVA POS"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f4b840a0-8128-41ed-a31a-dce5577f39f4"
+      }
+    },
+    "owner": "reda2002"
   }
 }
