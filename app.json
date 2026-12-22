@@ -1,4 +1,3 @@
-
 {
   "expo": {
     "name": "SOVA POS",
@@ -21,9 +20,6 @@
       "bundler": "metro",
       "name": "SOVA POS",
       "shortName": "SOVA POS"
-    },
-    "plugins": [
-      "expo-print"
-    ]
+    }
   }
 }
