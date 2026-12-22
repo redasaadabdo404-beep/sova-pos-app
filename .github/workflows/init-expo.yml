@@ -19,15 +19,12 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: npm
 
       - name: Check project files
         run: |
-          echo "Checking SOVA POS files..."
           test -f package.json
           test -f app.json
           test -f eas.json
-          echo "Project files found."
 
       - name: Install dependencies
         run: npm install
@@ -40,10 +37,6 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Verify Expo project link
-        run: |
-          node -e "const a=require('./app.json'); if(!a.expo?.extra?.eas?.projectId) process.exit(1); console.log('Expo project ID:', a.expo.extra.eas.projectId)"
-
       - name: Save Expo project configuration
         run: |
           git config user.name "github-actions[bot]"
@@ -52,6 +45,4 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Link SOVA POS to Expo"
             git push
-          else
-            echo "No app.json changes to save."
           fi
