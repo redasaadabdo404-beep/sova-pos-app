@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "SOVA POS",
@@ -6,9 +7,23 @@
     "orientation": "default",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.sovacafe.pos" },
-    "android": { "package": "com.sovacafe.pos", "edgeToEdgeEnabled": true },
-    "web": { "bundler": "metro", "name": "SOVA POS", "shortName": "SOVA POS" },
-    "plugins": ["expo-print"]
+    "scheme": "sovapos",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sovacafe.pos"
+    },
+    "android": {
+      "package": "com.sovacafe.pos",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "SOVA POS",
+      "shortName": "SOVA POS"
+    },
+    "plugins": [
+      "expo-print"
+    ]
   }
 }
