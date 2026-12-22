@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "SOVA POS",
+    "slug": "sova-pos-app",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.sovacafe.pos" },
+    "android": { "package": "com.sovacafe.pos", "edgeToEdgeEnabled": true },
+    "web": { "bundler": "metro", "name": "SOVA POS", "shortName": "SOVA POS" },
+    "plugins": ["expo-print"]
+  }
+}
