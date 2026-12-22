@@ -17,6 +17,14 @@ jobs:
           node-version: 22
 
       - name: Initialize Expo project
-        run: npx --yes eas-cli@latest init --force --non-interactive
+        run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Save Expo project configuration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.json
+          git commit -m "Link SOVA POS to Expo"
+          git push
