@@ -1,5 +1,5 @@
 
-name: SOVA ANDROID APK
+name: Android Build
 
 on:
   workflow_dispatch:
