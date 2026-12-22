@@ -25,13 +25,31 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Initialize Expo project
-        run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive --json
+      - name: Check Expo configuration
+        run: npx --yes eas-cli@latest config --json
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Show Expo configuration
-        run: cat app.json
+      - name: Initialize Expo project
+        shell: bash
+        run: |
+          set +e
+          echo "Checking Expo authentication..."
+          npx --yes eas-cli@latest whoami
+          echo "Whoami exit code: $?"
+
+          echo "Checking project configuration..."
+          npx --yes eas-cli@latest config --json
+          echo "Config exit code: $?"
+
+          echo "Creating or linking Expo project..."
+          npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive --json
+          RESULT=$?
+
+          echo "EAS INIT EXIT CODE: $RESULT"
+          exit $RESULT
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Save Expo project configuration
         run: |
