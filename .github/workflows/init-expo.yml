@@ -1,18 +1,15 @@
 
-name: Initialize SOVA POS on Expo
+name: SOVA Expo Account Diagnostic
 
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  initialize:
+  check:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v5
 
       - name: Setup Node
@@ -20,45 +17,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check Expo account
-        run: npx --yes eas-cli@latest whoami
+      - name: Check Expo authentication
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Check Expo configuration
-        run: npx --yes eas-cli@latest config --json
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Initialize Expo project
-        shell: bash
         run: |
-          set +e
-          echo "Checking Expo authentication..."
           npx --yes eas-cli@latest whoami
-          echo "Whoami exit code: $?"
-
-          echo "Checking project configuration..."
-          npx --yes eas-cli@latest config --json
-          echo "Config exit code: $?"
-
-          echo "Creating or linking Expo project..."
-          npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive --json
-          RESULT=$?
-
-          echo "EAS INIT EXIT CODE: $RESULT"
-          exit $RESULT
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Save Expo project configuration
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app.json
-          if git diff --cached --quiet; then
-            echo "No configuration changes to commit"
-          else
-            git commit -m "Link SOVA POS to Expo"
-            git push
-          fi
