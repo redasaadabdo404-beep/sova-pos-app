@@ -1,8 +1,9 @@
+
 {
   "name": "sova-pos-app",
   "version": "1.0.0",
   "private": true,
-  "main": "electron/main.cjs",
+  "main": "main.cjs",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -32,9 +33,21 @@
   "build": {
     "appId": "com.sovacafe.pos",
     "productName": "SOVA POS",
-    "directories": { "output": "release" },
-    "files": ["electron/**/*", "dist/**/*", "package.json"],
-    "win": { "target": ["nsis"], "artifactName": "SOVA-POS-Setup-${version}.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "SOVA-POS-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
