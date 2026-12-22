@@ -4,27 +4,43 @@ name: Initialize SOVA POS on Expo
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   initialize:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
-      - name: Initialize Expo project
-        run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive
+      - name: Check Expo account
+        run: npx --yes eas-cli@latest whoami
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Initialize Expo project
+        run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive --json
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Show Expo configuration
+        run: cat app.json
 
       - name: Save Expo project configuration
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app.json
-          git commit -m "Link SOVA POS to Expo"
-          git push
+          if git diff --cached --quiet; then
+            echo "No configuration changes to commit"
+          else
+            git commit -m "Link SOVA POS to Expo"
+            git push
+          fi
