@@ -26,6 +26,7 @@ jobs:
           test -f package.json
           test -f app.json
           test -f eas.json
+          echo "All project files found."
 
       - name: Install dependencies
         run: npm install
@@ -34,13 +35,13 @@ jobs:
         run: npx expo config --type public
 
       - name: Initialize Expo project
-        run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive
+        run: npx --yes eas-cli@latest init --account reda2002 --force --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Verify Expo project link
         run: |
-          node -e "const a=require('./app.json'); if(!a.expo?.extra?.eas?.projectId) process.exit(1); console.log('Expo project ID:', a.expo.extra.eas.projectId)"
+          node -e "const a=require('./app.json'); if(!a.expo?.extra?.eas?.projectId) { console.error('Expo project ID missing'); process.exit(1); } console.log('Expo project ID:', a.expo.extra.eas.projectId)"
 
       - name: Save Expo project configuration
         run: |
@@ -50,4 +51,6 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Link SOVA POS to Expo"
             git push
+          else
+            echo "Expo configuration already saved."
           fi
