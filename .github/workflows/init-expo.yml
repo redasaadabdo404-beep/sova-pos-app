@@ -19,6 +19,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
+          package-manager-cache: false
 
       - name: Check project files
         run: |
@@ -36,6 +37,10 @@ jobs:
         run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Verify Expo project link
+        run: |
+          node -e "const a=require('./app.json'); if(!a.expo?.extra?.eas?.projectId) process.exit(1); console.log('Expo project ID:', a.expo.extra.eas.projectId)"
 
       - name: Save Expo project configuration
         run: |
