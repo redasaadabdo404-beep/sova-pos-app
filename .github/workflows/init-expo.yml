@@ -1,15 +1,18 @@
 
-name: SOVA Expo Account Diagnostic
+name: Initialize SOVA POS on Expo
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  check:
+  initialize:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v5
 
       - name: Setup Node
@@ -17,8 +20,20 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check Expo authentication
+      - name: Install dependencies
+        run: npm install
+
+      - name: Initialize Expo project
+        run: npx --yes eas-cli@latest init --account Reda2002 --force --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Save Expo project configuration
         run: |
-          npx --yes eas-cli@latest whoami
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Link SOVA POS to Expo"
+            git push
+          fi
