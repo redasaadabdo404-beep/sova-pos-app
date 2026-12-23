@@ -1,5 +1,4 @@
-
-name: Android Build
+name: SOVA ANDROID APK
 
 on:
   workflow_dispatch:
@@ -24,6 +23,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Check Expo dependencies
+        run: npx expo install --check
 
       - name: Verify Expo configuration
         run: npx expo config --type public
