@@ -32,13 +32,22 @@ jobs:
         run: npx expo config --type public
 
       - name: Build Android APK with EAS
-        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive
+        id: eas_build
+        run: |
+          npx --yes eas-cli@latest build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --json > eas-build-result.json
+
+          BUILD_ID=$(node -e "const r=require('./eas-build-result.json'); const b=Array.isArray(r)?r[0]:r; if(!b.id) process.exit(1); console.log(b.id)")
+          echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Download APK
         run: |
-          BUILD_ID=$(npx --yes eas-cli@latest build:list --platform android --status finished --limit 1 --json --non-interactive | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)[0].id))")
           npx --yes eas-cli@latest build:download "$BUILD_ID" --output ./SOVA-POS.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
