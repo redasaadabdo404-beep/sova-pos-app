@@ -53,14 +53,16 @@ jobs:
             --build-id "$BUILD_ID" \
             --non-interactive
 
-          APK_FILE=$(find . -maxdepth 1 -type f -name "*.apk" -print -quit)
+          APK_FILE=$(find /tmp/runner/eas-cli-nodejs/eas-build-run-cache \
+            -type f -name "*.apk" -print -quit)
 
           if [ -z "$APK_FILE" ]; then
-            echo "APK file was not downloaded"
+            echo "APK file was not found"
             exit 1
           fi
 
           cp "$APK_FILE" ./SOVA-POS.apk
+          ls -lh ./SOVA-POS.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
