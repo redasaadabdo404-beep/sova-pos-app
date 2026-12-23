@@ -3,15 +3,15 @@
   "name": "sova-pos-app",
   "version": "1.0.0",
   "private": true,
-  "main": "main.cjs",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build:web": "expo export --platform web",
-    "desktop": "npm run build:web && electron .",
-    "desktop:dev": "electron .",
+    "desktop": "npm run build:web && electron main.cjs",
+    "desktop:dev": "electron main.cjs",
     "dist:win": "npm run build:web && electron-builder --win nsis"
   },
   "dependencies": {
@@ -21,8 +21,8 @@
     "expo": "~56.0.0",
     "expo-print": "~56.0.0",
     "expo-status-bar": "~3.0.9",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
     "react-native": "0.83.1",
     "react-native-web": "^0.21.0"
   },
@@ -41,6 +41,9 @@
       "dist/**/*",
       "package.json"
     ],
+    "extraMetadata": {
+      "main": "main.cjs"
+    },
     "win": {
       "target": ["nsis"],
       "artifactName": "SOVA-POS-Setup-${version}.${ext}"
