@@ -4,9 +4,14 @@ name: Initialize SOVA POS on Expo
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   initialize:
+    name: Verify SOVA Expo Project
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -15,8 +20,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          package-manager-cache: false
 
-      - name: Initialize Expo project
-        run: npx --yes eas-cli@latest init --force --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Check project configuration
+        run: |
+          test -f package.json
+          test -f app.json -o -f app.config.js -o -f app.config.ts
+          echo "SOVA POS project files found."
+
+      - name: Verify Expo project
+        run: npx --yes expo-cli config --type public
