@@ -1,4 +1,3 @@
-
 name: SOVA ANDROID APK
 
 on:
@@ -11,6 +10,7 @@ jobs:
   build:
     name: Build SOVA POS APK
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -25,16 +25,30 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Check Expo dependencies
+        run: npx expo install --check
+
       - name: Verify Expo configuration
         run: npx expo config --type public
 
       - name: Build Android APK with EAS
-        run: npx --yes eas-cli@latest build --platform android --profile preview --non-interactive
+        id: eas_build
+        run: |
+          npx --yes eas-cli@latest build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --json > eas-build-result.json
+
+          BUILD_ID=$(node -e "const r=require('./eas-build-result.json'); const b=Array.isArray(r)?r[0]:r; if(!b.id) process.exit(1); console.log(b.id)")
+          echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Download APK
-        run: npx --yes eas-cli@latest build:download --latest --platform android --path ./SOVA-POS.apk
+        run: |
+          npx --yes eas-cli@latest build:download "$BUILD_ID" --output ./SOVA-POS.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
