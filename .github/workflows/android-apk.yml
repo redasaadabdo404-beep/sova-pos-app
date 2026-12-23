@@ -1,3 +1,4 @@
+
 name: SOVA ANDROID APK
 
 on:
@@ -48,7 +49,18 @@ jobs:
 
       - name: Download APK
         run: |
-          npx --yes eas-cli@latest build:download "$BUILD_ID" --output ./SOVA-POS.apk
+          npx --yes eas-cli@latest build:download \
+            --build-id "$BUILD_ID" \
+            --non-interactive
+
+          APK_FILE=$(find . -maxdepth 1 -type f -name "*.apk" -print -quit)
+
+          if [ -z "$APK_FILE" ]; then
+            echo "APK file was not downloaded"
+            exit 1
+          fi
+
+          cp "$APK_FILE" ./SOVA-POS.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
