@@ -1,4 +1,3 @@
-
 name: SOVA ANDROID APK
 
 on:
@@ -11,6 +10,7 @@ jobs:
   build:
     name: Build SOVA POS APK
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -21,6 +21,13 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+
+      - name: Verify project files
+        run: |
+          test -f package.json
+          test -f index.js
+          test -f eas.json
+          echo "SOVA POS project files verified."
 
       - name: Install dependencies
         run: npm install
@@ -34,6 +41,8 @@ jobs:
       - name: Build Android APK with EAS
         id: eas_build
         run: |
+          set -e
+
           npx --yes eas-cli@latest build \
             --platform android \
             --profile preview \
@@ -41,14 +50,41 @@ jobs:
             --wait \
             --json > eas-build-result.json
 
-          BUILD_ID=$(node -e "const r=require('./eas-build-result.json'); const b=Array.isArray(r)?r[0]:r; if(!b.id) process.exit(1); console.log(b.id)")
+          BUILD_ID=$(node -e "
+            const fs = require('fs');
+            const raw = fs.readFileSync('eas-build-result.json', 'utf8');
+            const result = JSON.parse(raw);
+            const build = Array.isArray(result) ? result[0] : result;
+            if (!build || !build.id) {
+              console.error('Build ID not found');
+              process.exit(1);
+            }
+            console.log(build.id);
+          ")
+
           echo "BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+          echo "Successful build ID: $BUILD_ID"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
       - name: Download APK
         run: |
+          set -e
+
+          if [ -z "$BUILD_ID" ]; then
+            echo "ERROR: BUILD_ID is missing"
+            exit 1
+          fi
+
           npx --yes eas-cli@latest build:download "$BUILD_ID" --output ./SOVA-POS.apk
+
+          if [ ! -s ./SOVA-POS.apk ]; then
+            echo "ERROR: APK file was not downloaded"
+            exit 1
+          fi
+
+          echo "APK downloaded successfully"
+          ls -lh ./SOVA-POS.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
@@ -56,5 +92,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SOVA-Android-APK
-          path: SOVA-POS.apk
+          path: ./SOVA-POS.apk
           if-no-files-found: error
+          retention-days: 14
